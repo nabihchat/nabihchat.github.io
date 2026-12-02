@@ -127,7 +127,7 @@ body.so #veil{display:block}
  <div id="newwrap"><button id="new"><span>＋</span><span id="newt">محادثة جديدة</span></button><button id="newf" title="مجلد جديد / New folder">📁</button></div>
  <div id="qwrap"><input id="q" placeholder="🔍 بحث / Search"></div>
  <div id="list"></div>
- <footer><div class="row"><button class="btn" id="exp">⬇ نسخة احتياطية</button><button class="btn" id="imp">⬆ استرجاع</button></div><input type="file" id="impf" accept=".json" hidden>المحادثات محفوظة على جهازك بشكل دائم.<br>Chats are saved permanently on this device.<br>إحصائيات مجهولة: الموضوع العام والوقت فقط، من غير محتوى رسائلك. / Anonymous stats: topic category and time only, never your messages.<br><a href="#" id="lang">English / عربي</a></footer>
+ <footer><div class="row"><button class="btn" id="exp">⬇ نسخة احتياطية</button><button class="btn" id="imp">⬆ استرجاع</button></div><input type="file" id="impf" accept=".json" hidden>محادثاتك بتتحفظ على جهازك بس (مش على سيرفر) - اعمل نسخة احتياطية كل فترة.<br>إحصائيات مجهولة: تصنيف الموضوع بيحصل على جهازك، وبيتبعت اسم التصنيف العام والوقت بس، أبداً من غير نص رسائلك. عشان يقدر يرد، مزود الموديل المجاني اللي بتختاره بيستقبل رسائلك.<br><span dir="ltr" style="unicode-bidi:isolate">History stays on this device only - export backups regularly. Anonymous stats: topics are classified on your device; only the category name and time are sent, never your message text. Your chosen free model provider receives your messages so it can answer.</span><br><a href="#" id="lang">English / عربي</a></footer>
 </aside>
 <div id="pop"></div>
 <section id="main">
@@ -386,7 +386,7 @@ $("model").onchange=e=>{S.model=e.target.value;save()};
 $("keybtn").onclick=()=>{
  const cur0=getByo()||{url:"https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",key:"",model:"gemini-3.1-flash-lite"};
  const url=prompt(ar()?"رابط الـ API (OpenAI-compatible). للحصول على مفتاح Gemini مجاني: aistudio.google.com/apikey":"OpenAI-compatible API URL (free Gemini key: aistudio.google.com/apikey):",cur0.url);if(url===null)return;
- const key=prompt(ar()?"المفتاح (بيتحفظ على جهازك بس، مبيتبعتش لأي حد غير المزود):":"API key (stored only on this device):",cur0.key);if(key===null)return;
+ const key=prompt(ar()?"المفتاح (بيتحفظ على جهازك بس ومبيتحطش في النسخة الاحتياطية - متستخدمش الميزة دي على جهاز عام):":"API key (stored only on this device, never in backups - do not use on a shared computer):",cur0.key);if(key===null)return;
  if(!key.trim()){localStorage.removeItem("yc_byo");if(S.model=="byo:custom")S.model="";loadModels();save();alert(ar()?"اتشال المفتاح":"Key removed");return}
  const model=prompt(ar()?"اسم الموديل:":"Model name:",cur0.model);if(model===null)return;
  localStorage.yc_byo=JSON.stringify({url:url.trim(),key:key.trim(),model:model.trim()});
