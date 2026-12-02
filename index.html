@@ -327,13 +327,14 @@ function imgIntent(t,at){if(!t)return false;if((at||[]).some(a=>a.k=="img"))retu
 async function send(text){
  text=(text||"").trim();if(busy)return;if(imgMode||imgIntent(text,pend)){if(!text){pnote(ar()?"اكتب وصف الصورة أو التعديل المطلوب.":"Write the picture description or the edit you want.");setTimeout(()=>pnote(""),4000);return}$("in").value="";try{localStorage.yc_draft=""}catch(e){}return imgSend(text,pend.slice())}if(!text&&!pend.length)return;if(!text)text=ar()?"شوف المرفقات":"See the attachments";
  const atts=pend.slice();
- if(atts.some(a=>a.k=="img"&&a.ocr==null)&&S.model!="byo:custom"){busy=true;$("send").disabled=true;pnote(ar()?"بقرأ النص من الصورة... (أول مرة بيحمّل أداة القراءة، ممكن ياخد وقت)":"Reading text from the photo... (first time downloads the reader, may take a while)");for(const a of atts)if(a.k=="img"&&a.ocr==null){try{a.ocr=await ocr(a.url)}catch(e){a.ocr=""}}busy=false;$("send").disabled=false;pnote("")}
+ if(atts.some(a=>a.k=="img"&&a.ocr==null)&&S.model!="byo:custom"&&S.model&&S.model!="openai"&&S.model!="openai-fast"){busy=true;$("send").disabled=true;pnote(ar()?"بقرأ النص من الصورة... (أول مرة بيحمّل أداة القراءة، ممكن ياخد وقت)":"Reading text from the photo... (first time downloads the reader, may take a while)");for(const a of atts)if(a.k=="img"&&a.ocr==null){try{a.ocr=await ocr(a.url)}catch(e){a.ocr=""}}busy=false;$("send").disabled=false;pnote("")}
  pend=[];renderPend();
  const c=cur();const ci=S.chats.indexOf(c);if(ci>0){S.chats.splice(ci,1);S.chats.unshift(c)}gc("topic/"+topicOf(text),"Topic: "+topicOf(text));{const um={role:"user",content:text};if(atts.length)um.atts=atts;c.msgs.push(um)}
  if(!c.title)c.title=text.slice(0,40);
  c.msgs.push({role:"assistant",content:""});save();run(c);
 }
 async function regen(){const c=cur();if(busy||!c)return;if(c.msgs.at(-1).role=="assistant")c.msgs.pop();c.msgs.push({role:"assistant",content:""});run(c)}
+function imgsOf(c){const u=c.msgs.at(-2);return u&&u.role=="user"&&u.atts?u.atts.filter(x=>x.k=="img"&&x.url&&x.url.startsWith("data:")).map(x=>x.url).slice(0,3):[]}
 async function run(c){
  busy=true;$("send").textContent=T[lang].stop;render();
  const a=c.msgs.at(-1);ctrl=new AbortController();
@@ -362,7 +363,7 @@ async function run(c){
    if(!a.content)throw new Error("empty");
   }else{
   const ac=new AbortController();const kill=()=>ac.abort();ctrl.signal.addEventListener("abort",kill,{once:true});let slow=setTimeout(kill,30000);
-  let r=null;if(!S.model||S.model=="openai"||S.model=="openai-fast"){try{r=await fetch(CHAT_API,{method:"POST",signal:ac.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai",messages:body.messages})});if(!r.ok)r=null}catch(e){if(ac.signal.aborted){clearTimeout(slow);throw e}r=null}}
+  let r=null;if(!S.model||S.model=="openai"||S.model=="openai-fast"){try{r=await fetch(CHAT_API,{method:"POST",signal:ac.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai",messages:body.messages,images:imgsOf(c)})});if(!r.ok)r=null}catch(e){if(ac.signal.aborted){clearTimeout(slow);throw e}r=null}}
   if(!r){try{r=await fetch(KEY?KEY_URL:KEYLESS_URL,{method:"POST",signal:ac.signal,headers:{"Content-Type":"application/json",...(KEY?{Authorization:"Bearer "+KEY}:{})},body:JSON.stringify(body)})}catch(e){clearTimeout(slow);throw e}}
   if(!r.ok){clearTimeout(slow);throw new Error("HTTP "+r.status)}
   const ct=r.headers.get("content-type")||"";
@@ -470,7 +471,7 @@ $("att").onclick=()=>{if(ready)$("attf").click()};
 $("attf").onchange=e=>{const fs=[...e.target.files];e.target.value="";addFiles(fs)};
 $("in").addEventListener("paste",e=>{const fs=[...(e.clipboardData&&e.clipboardData.files||[])];if(fs.length){e.preventDefault();addFiles(fs)}});
 function ctx(m,byo){if(m.role!="user"||!m.atts||!m.atts.length)return m.content;let t=m.content;const im=[];
- for(const a of m.atts){if(a.k=="txt")t+="\n\n[Attached file: "+a.name+"]\n"+a.text;else if(a.k=="img"){if(byo)im.push(a.url);else t+="\n\n[Attached photo: "+a.name+". "+(a.ocr?"Text read from it by on-device OCR (may contain errors):\n"+a.ocr:"No readable text was found and this free route cannot see pictures. Tell the user honestly and suggest adding a free Gemini key with the key button.")+"]"}}
+ for(const a of m.atts){if(a.k=="txt")t+="\n\n[Attached file: "+a.name+"]\n"+a.text;else if(a.k=="img"){if(byo)im.push(a.url);else t+="\n\n[Attached photo: "+a.name+". "+(a.ocr?"Text read from it by on-device OCR (may contain errors):\n"+a.ocr:"No readable text was found and the picture could not be viewed right now (vision service busy). Tell the user honestly and suggest adding a free Gemini key with the key button.")+"]"}}
  return im.length?[{type:"text",text:t},...im.map(u=>({type:"image_url",image_url:{url:u}}))]:t}
 /* draft recovery */
 try{$("in").value=localStorage.yc_draft||""}catch(e){}$("in").addEventListener("input",()=>{try{localStorage.yc_draft=$("in").value}catch(e){}});
@@ -546,7 +547,7 @@ async function imgSend(text,atts){
 }
 imgUI();
 loadState().then(loadModels).then(()=>{const e=S.chats.find(c=>!c.msgs.length);if(e)S.cur=e.id;else{const c={id:Date.now().toString(36),title:"",msgs:[]};S.chats.unshift(c);S.cur=c.id}save();ready=true;render()});
-const VER="v16";fetch("index.html?_="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const VER="(v\d+)"/.exec(t);if(m&&m[1]!==VER&&!sessionStorage.vr){sessionStorage.vr="1";location.replace("./?r="+Date.now())}}).catch(()=>{});
+const VER="v17";fetch("index.html?_="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const VER="(v\d+)"/.exec(t);if(m&&m[1]!==VER&&!sessionStorage.vr){sessionStorage.vr="1";location.replace("./?r="+Date.now())}}).catch(()=>{});
 </script>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
