@@ -157,7 +157,7 @@ body.so #veil{display:block}
  <div id="newwrap"><button id="new"><span>＋</span><span id="newt">محادثة جديدة</span></button><button id="newf" title="مجلد جديد / New folder">📁</button></div>
  <div id="qwrap"><input id="q" placeholder="🔍 بحث / Search"></div>
  <div id="list"></div>
- <footer><div class="row"><button class="btn" id="exp">⬇ نسخة احتياطية</button><button class="btn" id="imp">⬆ استرجاع</button></div><input type="file" id="impf" accept=".json" hidden>محادثاتك بتتحفظ على جهازك بس (مش على سيرفر) - اعمل نسخة احتياطية كل فترة.<br>إحصائيات مجهولة: تصنيف الموضوع بيحصل على جهازك، وبيتبعت اسم التصنيف العام والوقت بس، أبداً من غير نص رسائلك. عشان يقدر يرد، مزود الموديل المجاني اللي بتختاره بيستقبل رسائلك.<br><span dir="ltr" style="unicode-bidi:isolate">History stays on this device only - export backups regularly. Anonymous stats: topics are classified on your device; only the category name and time are sent, never your message text. Your chosen free model provider receives your messages so it can answer.</span><br><a href="#" id="lang">English / عربي</a></footer>
+ <footer><div id="acct" style="margin-bottom:10px"><button class="btn" id="gin" style="width:100%">🔑 دخول بجوجل / Sign in with Google</button></div><div class="row"><button class="btn" id="exp">⬇ نسخة احتياطية</button><button class="btn" id="imp">⬆ استرجاع</button></div><input type="file" id="impf" accept=".json" hidden>محادثاتك بتتحفظ على جهازك بس (مش على سيرفر) - اعمل نسخة احتياطية كل فترة.<br>إحصائيات مجهولة: تصنيف الموضوع بيحصل على جهازك، وبيتبعت اسم التصنيف العام والوقت بس، أبداً من غير نص رسائلك. عشان يقدر يرد، مزود الموديل المجاني اللي بتختاره بيستقبل رسائلك.<br><span dir="ltr" style="unicode-bidi:isolate">History stays on this device only - export backups regularly. Anonymous stats: topics are classified on your device; only the category name and time are sent, never your message text. Your chosen free model provider receives your messages so it can answer.</span><br><a href="#" id="lang">English / عربي</a></footer>
 </aside>
 <div id="pop"></div>
 <section id="main">
@@ -546,7 +546,16 @@ async function imgSend(text,atts){
 }
 imgUI();
 loadState().then(loadModels).then(()=>{const e=S.chats.find(c=>!c.msgs.length);if(e)S.cur=e.id;else{const c={id:Date.now().toString(36),title:"",msgs:[]};S.chats.unshift(c);S.cur=c.id}save();ready=true;render()});
-const VER="v15";fetch("index.html?_="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const VER="(v\d+)"/.exec(t);if(m&&m[1]!==VER&&!sessionStorage.vr){sessionStorage.vr="1";location.replace("./?r="+Date.now())}}).catch(()=>{});
+const VER="v16";fetch("index.html?_="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const VER="(v\d+)"/.exec(t);if(m&&m[1]!==VER&&!sessionStorage.vr){sessionStorage.vr="1";location.replace("./?r="+Date.now())}}).catch(()=>{});
+</script>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import{getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+const app=initializeApp({apiKey:"AIzaSyCrQljOT5A-ygU0BqKJCYHb01pc4RGV1-A",authDomain:"nabih-a790e.firebaseapp.com",projectId:"nabih-a790e",appId:"1:344197542728:web:21a6b493fcf488cad1397d"});
+const au=getAuth(app),box=document.getElementById("acct");
+const esc=t=>String(t||"").replace(/[<&>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+function draw(u){if(u){box.innerHTML='<div style="display:flex;align-items:center;gap:8px"><img src="'+esc(u.photoURL)+'" referrerpolicy="no-referrer" width="28" height="28" style="border-radius:50%"><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(u.displayName||u.email)+'</span><button class="btn" id="gout">خروج / Out</button></div>';document.getElementById("gout").onclick=()=>signOut(au)}else{box.innerHTML='<button class="btn" id="gin" style="width:100%">🔑 دخول بجوجل / Sign in with Google</button>';document.getElementById("gin").onclick=()=>signInWithPopup(au,new GoogleAuthProvider()).catch(e=>alert("تعذر الدخول / Sign-in failed: "+(e.code||e.message)))}}
+draw(null);onAuthStateChanged(au,draw);
 </script>
 <script>if("serviceWorker"in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body>
