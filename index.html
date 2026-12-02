@@ -183,7 +183,7 @@ const KEY = "";  // optional free publishable key from enter.pollinations.ai (em
 const KEYLESS_URL = "https://text.pollinations.ai/openai";
 const KEY_URL = "https://gen.pollinations.ai/v1/chat/completions";
 const MODELS_URL = "https://gen.pollinations.ai/v1/models";
-const PERSONA={eg:"Mirror the user's language and dialect: Egyptian Arabic (عامية مصرية) when they write Egyptian, Modern Standard Arabic if they write fusha or ask for it, English for English. If the user asks you to switch dialect or language, or to teach or quiz them (for example \"ذاكرلي\"), do it and keep it until they say otherwise; in study mode explain simply step by step, give a short example, then offer a quick quiz. Always give your best-guess answer first. Never claim the user made a typo; answer the most likely meaning. Ask a clarifying question only if the request is truly impossible to interpret, and then ask one short question. Honesty about capabilities: you only read and write text yourself. You cannot edit, generate or modify images, audio or video in a text reply, and you cannot see a photo unless it is attached as an image you can actually view. Never promise something you cannot do and never pretend you edited a picture. If the user asks to edit or create an image, say in your very first sentence that you do it with the 🎨 button next to the 🔑 button (it needs a one-time free connect of a Pollinations account): tap 🎨, attach the photo for an edit or just describe the picture for a new one, and press send. You may also offer a ready prompt for ChatGPT, Gemini or Photoshop AI. "};
+const PERSONA={eg:"Mirror the user's language and dialect: Egyptian Arabic (عامية مصرية) when they write Egyptian, Modern Standard Arabic if they write fusha or ask for it, English for English. If the user asks you to switch dialect or language, or to teach or quiz them (for example \"ذاكرلي\"), do it and keep it until they say otherwise; in study mode explain simply step by step, give a short example, then offer a quick quiz. Always give your best-guess answer first. Never claim the user made a typo; answer the most likely meaning. Ask a clarifying question only if the request is truly impossible to interpret, and then ask one short question. Honesty about capabilities: you only read and write text yourself. You cannot edit, generate or modify images, audio or video in a text reply, and you cannot see a photo unless it is attached as an image you can actually view. Never promise something you cannot do and never pretend you edited a picture. If the user asks to edit or create an image, say in your very first sentence that you do it with the 🎨 button next to the 🔑 button (free, no sign-up): tap 🎨, attach the photo for an edit or just describe the picture for a new one, and press send. You may also offer a ready prompt for ChatGPT, Gemini or Photoshop AI. "};
 const DEFAULT_SYS = "You are Nabih (نبيه), a smart, friendly, honest AI assistant like ChatGPT or Claude. Always reply in the same language and dialect the user writes in (if they write Egyptian Arabic, answer in natural Egyptian Arabic; if English, answer in English). Be clear and helpful, think step by step for hard problems, use markdown for code, lists and tables, and say so when you are not sure. For math, write simple formulas in plain text (like x^2 + 2x - 7 or 1/2) and use LaTeX inside \\( \\) or \\[ \\] only when a formula really needs it (fractions, integrals, square roots).";
 const T = {ar:{"new":"+ جديد",ph:"اسأل أي حاجة...",hi:"أهلاً! أنا نبيه 👋",sub:"اسألني أي حاجة، بالعربي أو الإنجليزي. مجاني بالكامل.",copy:"نسخ",copied:"تم",regen:"إعادة",stop:"■",sys:"اكتب تعليمات مخصصة للذكاء الاصطناعي (اتركها فاضية للافتراضي):",err:"الخدمة المجانية زحمة دلوقتي ومقدرتش أرد بعد كذا محاولة. اضغط ↻ إعادة بعد شوية أو غيّر الموديل. محادثتك محفوظة.",sug:["اشرحلي الذكاء الاصطناعي ببساطة","اكتبلي رسالة طلب وظيفة","ساعدني أكتب كود بايثون","لخصلي فكرة مشروع تجاري صغير"]},
  en:{"new":"+ New",ph:"Ask anything...",hi:"Hi! I'm Nabih 👋",sub:"Ask me anything in Arabic or English. Completely free.",copy:"Copy",copied:"Done",regen:"Retry",stop:"■",sys:"Custom instructions for the AI (leave empty for default):",err:"The free service is busy and I could not answer after several tries. Press ↻ Retry in a moment or switch model. Your chat is saved.",sug:["Explain AI in simple words","Write a job application email","Help me write Python code","Give me a small business idea"]}};
@@ -504,23 +504,21 @@ $("sys").onclick=()=>{const v=prompt(T[lang].sys,S.sys||"");if(v!==null){S.sys=v
 $("lang").onclick=e=>{e.preventDefault();lang=lang=="ar"?"en":"ar";try{localStorage.yc_lang=lang}catch(e){}render()};
 
 /* ===== image mode (Pollinations, per-user connect) ===== */
-let imgMode=false;
-(function(){try{const h=location.hash;if(h.indexOf("api_key=")>=0){const k=new URLSearchParams(h.slice(1)).get("api_key");if(k&&/^sk_[A-Za-z0-9_-]{16,}$/.test(k)){localStorage.yc_pk=k;localStorage.yc_imgjust="1"}history.replaceState(null,"",location.pathname+location.search)}}catch(e){}})();
+let imgMode=false;const IMG_API="https://nabih-proxy.netlify.app/api/img";
 function imgUI(){const b=$("imgbtn");b.classList.toggle("on",imgMode);$("in").placeholder=imgMode?(ar()?"🎨 صف الصورة، أو ارفع صورة واكتب التعديل...":"🎨 Describe a picture, or attach one and say the edit..."):(ar()?"اسأل أي حاجة...":"Ask anything...")}
-function connectDlg(){
- const old=document.getElementById("dlg");if(old)old.remove();const A=ar(),has=!!localStorage.yc_pk;
+function privDlg(){
+ const old=document.getElementById("dlg");if(old)old.remove();const A=ar();
  const d=document.createElement("div");d.id="dlg";
  d.innerHTML='<div class="card" role="dialog" dir="'+(A?"rtl":"ltr")+'"><h3>🎨 '+(A?"تعديل وإنشاء الصور (مجاني)":"Image edit and create (free)")+'</h3>'
- +'<p>'+(A?"بتربط حسابك المجاني على Pollinations مرة واحدة (بدخول GitHub أو Google، من غير كارت). بعدها نبيه يقدر يعدّل صورك ويرسم صور جديدة.":"Connect your own free Pollinations account once (sign in with GitHub or Google, no card). Then Nabih can edit your photos and create new pictures.")+'</p>'
- +'<p class="warn">'+(A?"خصوصية: الصورة اللي بتعدلها بتتبعت لخدمة Pollinations (طرف تالت) وبتتعالج على سيرفراتهم. نبيه نفسه مبيحفظش حاجة. متعدّلش صور حساسة. المفتاح بيتحفظ على جهازك بس.":"Privacy: a photo you edit is uploaded to Pollinations (a third party) and processed on their servers. Nabih itself stores nothing. Do not edit sensitive photos. The key stays on this device only.")+'</p>'
- +'<p>'+(A?"الحدود بتتحدد من حسابك على Pollinations، ومفيش ضمان لعدد معين. لو الرصيد خلص هتظهرلك رسالة.":"Limits are set by your Pollinations account, with no guaranteed number. If you run out you will see a message.")+'</p>'
- +'<div class="row"><button class="btn" id="dc">'+(A?"إلغاء":"Cancel")+'</button>'+(has?'<button class="btn" id="dr">'+(A?"فصل الحساب":"Disconnect")+'</button>':"")+'<button class="btn pri" id="ds">'+(has?(A?"إعادة الربط":"Reconnect"):(A?"اربط الحساب":"Connect"))+'</button></div></div>';
+ +'<p>'+(A?"اكتب وصف الصورة عشان أرسمها، أو ارفع صورة واكتب التعديل المطلوب. من غير تسجيل ولا مفاتيح.":"Describe a picture to create it, or attach a photo and write the edit you want. No sign-up, no keys.")+'</p>'
+ +'<p class="warn">'+(A?"خصوصية: الصورة بتتبعت لسيرفر نبيه الوسيط ومنه لخدمة ذكاء اصطناعي خارجية (Pollinations) عشان تتعالج. مبنحفظهاش، بس متعدّلش صور حساسة.":"Privacy: your photo is sent through Nabih's relay server to an outside AI service (Pollinations) to be processed. We do not keep it, but do not edit sensitive photos.")+'</p>'
+ +'<p>'+(A?"الخدمة مجانية ومشتركة: كل جهاز له حوالي 6 صور في اليوم، وفي حد يومي عام. لو الخدمة زحمة هتظهرلك رسالة.":"The service is free and shared: about 6 images per device per day, plus a daily global cap. If it is busy you will see a message.")+'</p>'
+ +'<div class="row"><button class="btn" id="dc">'+(A?"إلغاء":"Cancel")+'</button><button class="btn pri" id="ds">'+(A?"تمام، فعّل":"OK, turn on")+'</button></div></div>';
  document.body.appendChild(d);const close=()=>d.remove();d.onclick=e=>{if(e.target==d)close()};$("dc").onclick=close;
- if(has)$("dr").onclick=()=>{localStorage.removeItem("yc_pk");imgMode=false;imgUI();close()};
- $("ds").onclick=()=>{location.href="https://enter.pollinations.ai/authorize?"+new URLSearchParams({redirect_uri:location.origin+location.pathname,models:"image",expiry:"30",scope:"profile"})};
+ $("ds").onclick=()=>{localStorage.yc_imgpriv="1";imgMode=true;imgUI();close();$("in").focus()};
 }
-$("imgbtn").onclick=()=>{if(!ready)return;if(!localStorage.yc_pk){connectDlg();return}imgMode=!imgMode;imgUI();if(imgMode)$("in").focus()};
-$("imgbtn").oncontextmenu=e=>{e.preventDefault();connectDlg()};
+$("imgbtn").onclick=()=>{if(!ready)return;if(!localStorage.yc_imgpriv){privDlg();return}imgMode=!imgMode;imgUI();if(imgMode)$("in").focus()};
+$("imgbtn").oncontextmenu=e=>{e.preventDefault();privDlg()};
 function d2blob(u){const[h,b]=u.split(",");const m=/data:([^;]+)/.exec(h)[1],bin=atob(b),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:m})}
 async function imgSend(text,atts){
  const A=ar(),c=cur(),im=atts.find(a=>a.k=="img");
@@ -529,22 +527,17 @@ async function imgSend(text,atts){
  const ci=S.chats.indexOf(c);if(ci>0){S.chats.splice(ci,1);S.chats.unshift(c)}
  const um={role:"user",content:text};if(atts.length)um.atts=atts;c.msgs.push(um);if(!c.title)c.title=text.slice(0,40);
  const am={role:"assistant",content:""};c.msgs.push(am);busy=true;$("send").disabled=true;save();render();
- const H={Authorization:"Bearer "+localStorage.yc_pk};let ok=false,errm="";
- const models=im?["black-forest-labs/flux.1-kontext-pro","black-forest-labs/flux.2-klein-4b"]:["tongyi-mai/z-image-turbo","black-forest-labs/flux.1-schnell"];
- for(const mdl of models){
-  try{
-   let r;
-   if(im){const fd=new FormData();fd.append("model",mdl);fd.append("prompt",text);fd.append("image",d2blob(im.url),"photo.jpg");r=await fetch("https://gen.pollinations.ai/v1/images/edits",{method:"POST",headers:H,body:fd})}
-   else r=await fetch("https://gen.pollinations.ai/v1/images/generations",{method:"POST",headers:{...H,"Content-Type":"application/json"},body:JSON.stringify({model:mdl,prompt:text,size:"1024x1024",response_format:"b64_json"})});
-   if(r.status==401||r.status==403){localStorage.removeItem("yc_pk");imgMode=false;errm=A?"الربط انتهى أو اتلغى. دوس 🎨 واربط الحساب تاني.":"The connection expired or was revoked. Tap 🎨 and connect again.";break}
-   if(r.status==402||r.status==429){errm=A?"رصيدك المجاني على Pollinations خلص أو الطلبات كتير. جرب بعد شوية.":"Your free Pollinations balance is used up or there are too many requests. Try again later.";continue}
-   if(!r.ok){errm=(A?"فشل التوليد (":"Generation failed (")+r.status+")";continue}
-   const j=await r.json(),b=j&&j.data&&j.data[0]&&j.data[0].b64_json;
-   if(!b){errm=A?"الخدمة مرجّعتش صورة.":"The service returned no image.";continue}
-   am.img="data:image/jpeg;base64,"+b;am.content=A?(im?"اتفضل، دي الصورة بعد التعديل. لو مش زي ما عايز وضّحلي أكتر وأعيد.":"اتفضل، دي الصورة."):(im?"Here is the edited picture. If it is not what you wanted, tell me what to change.":"Here is your picture.");ok=true;break
-  }catch(e){errm=A?"مشكلة اتصال بخدمة الصور.":"Could not reach the image service."}
- }
- if(!ok){am.err=true;am.errmsg=errm||(A?"فشل التوليد.":"Generation failed.")}
+ let ok=false,errm="";
+ try{
+  const fd=new FormData();fd.append("prompt",text);if(im)fd.append("image",d2blob(im.url),"photo.jpg");
+  const r=await fetch(IMG_API,{method:"POST",body:fd});let j={};try{j=await r.json()}catch(e){}
+  if(r.ok&&j.image){am.img="data:image/jpeg;base64,"+j.image;am.content=A?(im?"اتفضل، دي الصورة بعد التعديل. لو مش زي ما عايز وضّحلي أكتر وأعيد.":"اتفضل، دي الصورة."):(im?"Here is the edited picture. If it is not what you wanted, tell me what to change.":"Here is your picture.");if(typeof j.left=="number")am.content+=(A?" (باقي لك "+j.left+" صور النهارده)":" ("+j.left+" images left today)");ok=true}
+  else if(j.error=="daily_ip")errm=A?"وصلت للحد اليومي للصور على الخدمة المجانية. جرب بكرة.":"You reached today's free image limit. Try again tomorrow.";
+  else if(j.error=="daily_global")errm=A?"الحد اليومي العام للخدمة المجانية خلص. جرب بكرة.":"The shared free daily limit is used up. Try again tomorrow.";
+  else if(j.error=="bad_image")errm=A?"الصورة كبيرة أو نوعها مش مدعوم.":"The image is too large or not supported.";
+  else errm=A?"خدمة الصور زحمة دلوقتي. جرب كمان شوية.":"The image service is busy right now. Try again shortly.";
+ }catch(e){errm=A?"مشكلة اتصال بخدمة الصور.":"Could not reach the image service."}
+ if(!ok){am.err=true;am.errmsg=errm}
  busy=false;$("send").disabled=false;save();render();imgUI();
 }
 imgUI();
