@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.svg"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16/dist/katex.min.css"><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16/dist/katex.min.js" onload="renderMathIn(document)"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet"><link rel="preconnect" href="https://text.pollinations.ai"><link rel="dns-prefetch" href="https://gc.zgo.at"><script>try{document.documentElement.dataset.theme=localStorage.yc_theme||"light";if(localStorage.yc_sc=="1"||(!localStorage.yc_sc&&innerWidth<=760))document.documentElement.dataset.sc="1"}catch(e){}</script><title>نبيه | Nabih</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%236d5dfc%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2318c5b3%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2224%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20d%3D%22M24%2046c0%2022%2012%2031%2026%2031s26-9%2026-31%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M50%2012l4.2%2011.3L65.5%2027.5%2054.2%2031.7%2050%2043l-4.2-11.3L34.5%2027.5l11.3-4.2z%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E">
 <style>
@@ -74,6 +75,8 @@ body.sc #side{margin-inline-start:-291px}
 .msg.user .av{display:none}
 .body{flex:1;min-width:0;overflow-wrap:anywhere}
 .msg.user .body{flex:0 1 auto;max-width:85%;background:var(--user);padding:10px 16px;border-radius:18px}
+.math.disp{display:block;text-align:center;margin:.5em 0;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.katex{font-size:1.08em;direction:ltr}
 .body p{margin:.45em 0}
 .body h2,.body h3,.body h4,.body h5{margin:.9em 0 .3em;line-height:1.35}
 .body ul,.body ol{padding-inline-start:1.4em;margin:.4em 0}
@@ -156,8 +159,8 @@ const KEY = "";  // optional free publishable key from enter.pollinations.ai (em
 const KEYLESS_URL = "https://text.pollinations.ai/openai";
 const KEY_URL = "https://gen.pollinations.ai/v1/chat/completions";
 const MODELS_URL = "https://gen.pollinations.ai/v1/models";
-const PERSONA={eg:"Default to natural Egyptian Arabic (عامية مصرية) when the user writes Arabic. ",msa:"Reply in clear Modern Standard Arabic when the user writes Arabic. ",en:"Reply in English unless the user clearly asks for another language. ",study:"You are in study mode: explain simply step by step, give a short example, then ask one quick check question or offer a 3-question quiz or flashcards. "};
-const DEFAULT_SYS = "You are Nabih (نبيه), a smart, friendly, honest AI assistant like ChatGPT or Claude. Always reply in the same language and dialect the user writes in (if they write Egyptian Arabic, answer in natural Egyptian Arabic; if English, answer in English). Be clear and helpful, think step by step for hard problems, use markdown for code, lists and tables, and say so when you are not sure.";
+const PERSONA={eg:"Default to natural Egyptian Arabic (عامية مصرية) when the user writes Arabic. ",msa:"Reply in clear Modern Standard Arabic when the user writes Arabic. ",en:"Reply in English unless the user clearly asks for another language. ",study:"You are in study mode: explain simply step by step, give a short example, then ask one quick check question or offer a 3-question quiz or flashcards. Prefer plain-text math when it stays clear. "};
+const DEFAULT_SYS = "You are Nabih (نبيه), a smart, friendly, honest AI assistant like ChatGPT or Claude. Always reply in the same language and dialect the user writes in (if they write Egyptian Arabic, answer in natural Egyptian Arabic; if English, answer in English). Be clear and helpful, think step by step for hard problems, use markdown for code, lists and tables, and say so when you are not sure. For math, write simple formulas in plain text (like x^2 + 2x - 7 or 1/2) and use LaTeX inside \\( \\) or \\[ \\] only when a formula really needs it (fractions, integrals, square roots).";
 const T = {ar:{"new":"+ جديد",ph:"اسأل أي حاجة...",hi:"أهلاً! أنا نبيه 👋",sub:"اسألني أي حاجة، بالعربي أو الإنجليزي. مجاني بالكامل.",copy:"نسخ",copied:"تم",regen:"إعادة",stop:"■",sys:"اكتب تعليمات مخصصة للذكاء الاصطناعي (اتركها فاضية للافتراضي):",err:"الخدمة المجانية زحمة دلوقتي ومقدرتش أرد بعد كذا محاولة. اضغط ↻ إعادة بعد شوية أو غيّر الموديل. محادثتك محفوظة.",sug:["اشرحلي الذكاء الاصطناعي ببساطة","اكتبلي رسالة طلب وظيفة","ساعدني أكتب كود بايثون","لخصلي فكرة مشروع تجاري صغير"]},
  en:{"new":"+ New",ph:"Ask anything...",hi:"Hi! I'm Nabih 👋",sub:"Ask me anything in Arabic or English. Completely free.",copy:"Copy",copied:"Done",regen:"Retry",stop:"■",sys:"Custom instructions for the AI (leave empty for default):",err:"The free service is busy and I could not answer after several tries. Press ↻ Retry in a moment or switch model. Your chat is saved.",sug:["Explain AI in simple words","Write a job application email","Help me write Python code","Give me a small business idea"]}};
 let lang="ar";try{lang=localStorage.yc_lang||"ar"}catch(e){}
@@ -177,10 +180,14 @@ function exportAll(){const b=new Blob([JSON.stringify(S,null,1)],{type:"applicat
 function importAll(f){const r=new FileReader();r.onload=()=>{try{if(r.result.length>60e6)throw 0;const j=JSON.parse(r.result);const ids=new Set(S.chats.map(c=>c.id));let n=0;(Array.isArray(j.chats)?j.chats:[]).forEach(c=>{if(c&&typeof c.id=="string"&&Array.isArray(c.msgs)&&!ids.has(c.id)){c.msgs=c.msgs.filter(m=>m&&(m.role=="user"||m.role=="assistant")&&typeof m.content=="string");c.title=String(c.title||"").slice(0,80);S.chats.push({id:c.id,title:c.title,msgs:c.msgs,folder:typeof c.folder=="string"?c.folder:undefined});n++}});(Array.isArray(j.folders)?j.folders:[]).forEach(f=>{if(f&&typeof f.id=="string"&&!S.folders.some(x=>x.id==f.id))S.folders.push({id:f.id,name:String(f.name||"").slice(0,60),open:true})});S.chats.sort((x,y)=>parseInt(y.id,36)-parseInt(x.id,36));save();render();alert((lang=="ar"?"تم استرجاع محادثات جديدة: ":"Restored new chats: ")+n)}catch(e){alert("ملف غير صالح / Invalid file")}};r.readAsText(f)}
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
+/* ===== math (KaTeX from CDN, cached by the service worker; raw TeX stays readable if offline before first load) ===== */
+function renderMathIn(root){if(!window.katex)return;try{(root||document).querySelectorAll(".math:not(.done)").forEach(el=>{try{katex.render(el.textContent,el,{displayMode:el.classList.contains("disp"),throwOnError:false,strict:false});el.classList.add("done")}catch(e){}})}catch(e){}}
+
 /* ===== markdown (small, safe) ===== */
 function md(src){
  const blocks=[];
  src=src.replace(/```(\w*)\n?([\s\S]*?)(```|$)/g,(m,l,c)=>{blocks.push('<pre><button class="cp" onclick="cpCode(this)">'+T[lang].copy+'</button><code>'+esc(c.replace(/\n$/,''))+'</code></pre>');return "\u0000"+(blocks.length-1)+"\u0000"});
+ src=src.replace(/\\\(([\s\S]+?)\\\)|\\\[([\s\S]+?)\\\]|\$\$([\s\S]+?)\$\$/g,(m,a,b,c)=>{const tex=a||b||c;blocks.push('<span class="math'+(a?'':" disp")+'">'+esc(tex)+'</span>');return "\u0000"+(blocks.length-1)+"\u0000"});
  let h=esc(src);
  h=h.replace(/`([^`\n]+)`/g,(mm,cc)=>{blocks.push('<code>'+cc+'</code>');return '\u0000'+(blocks.length-1)+'\u0000'})
   .replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/(^|[\s(])\*([^*\n]+)\*/g,'$1<i>$2</i>')
@@ -257,6 +264,7 @@ function msgEl(m,i,last){
  const body=m.role=="user"?'<div dir="auto" style="white-space:pre-wrap">'+esc(m.content)+"</div>":think+(m.content?md(m.content):(m.err?'':'<span class="typing"><i></i><i></i><i></i></span>'))+(m.err?'<p class="err">'+esc(m.errmsg||T[lang].err)+"</p>":"");
  d.innerHTML='<div class="av">'+(m.role=="user"?"🧑":'<img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%236d5dfc%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2318c5b3%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2224%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20d%3D%22M24%2046c0%2022%2012%2031%2026%2031s26-9%2026-31%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M50%2012l4.2%2011.3L65.5%2027.5%2054.2%2031.7%2050%2043l-4.2-11.3L34.5%2027.5l11.3-4.2z%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E" width="32" height="32" style="border-radius:50%">')+'</div><div class="body">'+body+(m.role=="assistant"&&(m.content||m.err)&&!busy?'<div class="acts"><button data-a="c">'+T[lang].copy+"</button>"+(last?'<button data-a="r">↻ '+T[lang].regen+"</button>":"")+"</div>":"")+"</div>";
  d.querySelectorAll(".acts button").forEach(b=>b.onclick=()=>{if(b.dataset.a=="c"){navigator.clipboard.writeText(m.content);b.textContent=T[lang].copied}else regen()});
+ renderMathIn(d);
  return d;
 }
 function render(){
