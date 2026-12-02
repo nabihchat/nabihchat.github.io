@@ -180,6 +180,7 @@ body.so #veil{display:block}
 <script>
 /* ===== config ===== */
 const KEY = "";  // optional free publishable key from enter.pollinations.ai (empty = keyless)
+const CHAT_API="https://nabih-proxy.netlify.app/api/chat";
 const KEYLESS_URL = "https://text.pollinations.ai/openai";
 const KEY_URL = "https://gen.pollinations.ai/v1/chat/completions";
 const MODELS_URL = "https://gen.pollinations.ai/v1/models";
@@ -361,7 +362,8 @@ async function run(c){
    if(!a.content)throw new Error("empty");
   }else{
   const ac=new AbortController();const kill=()=>ac.abort();ctrl.signal.addEventListener("abort",kill,{once:true});let slow=setTimeout(kill,30000);
-  let r;try{r=await fetch(KEY?KEY_URL:KEYLESS_URL,{method:"POST",signal:ac.signal,headers:{"Content-Type":"application/json",...(KEY?{Authorization:"Bearer "+KEY}:{})},body:JSON.stringify(body)})}catch(e){clearTimeout(slow);throw e}
+  let r=null;if(!S.model||S.model=="openai"||S.model=="openai-fast"){try{r=await fetch(CHAT_API,{method:"POST",signal:ac.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai",messages:body.messages})});if(!r.ok)r=null}catch(e){if(ac.signal.aborted){clearTimeout(slow);throw e}r=null}}
+  if(!r){try{r=await fetch(KEY?KEY_URL:KEYLESS_URL,{method:"POST",signal:ac.signal,headers:{"Content-Type":"application/json",...(KEY?{Authorization:"Bearer "+KEY}:{})},body:JSON.stringify(body)})}catch(e){clearTimeout(slow);throw e}}
   if(!r.ok){clearTimeout(slow);throw new Error("HTTP "+r.status)}
   const ct=r.headers.get("content-type")||"";
   if(!ct.includes("event-stream")){const j=await r.json();const m=j.choices[0].message;a.content=m.content||"";}
@@ -544,7 +546,7 @@ async function imgSend(text,atts){
 }
 imgUI();
 loadState().then(loadModels).then(()=>{const e=S.chats.find(c=>!c.msgs.length);if(e)S.cur=e.id;else{const c={id:Date.now().toString(36),title:"",msgs:[]};S.chats.unshift(c);S.cur=c.id}save();ready=true;render()});
-const VER="v14";fetch("index.html?_="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const VER="(v\d+)"/.exec(t);if(m&&m[1]!==VER&&!sessionStorage.vr){sessionStorage.vr="1";location.replace("./?r="+Date.now())}}).catch(()=>{});
+const VER="v15";fetch("index.html?_="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const VER="(v\d+)"/.exec(t);if(m&&m[1]!==VER&&!sessionStorage.vr){sessionStorage.vr="1";location.replace("./?r="+Date.now())}}).catch(()=>{});
 </script>
 <script>if("serviceWorker"in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body>
