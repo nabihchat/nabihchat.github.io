@@ -91,6 +91,13 @@ body.sc #side{margin-inline-start:-291px}
 #vov #vst{font-size:20px;font-weight:600}#vov #vtx{color:var(--mut);max-width:520px;min-height:48px;font-size:15px;overflow:auto;max-height:22vh}
 #vov #vstop{background:var(--err);color:#fff;border:none;border-radius:999px;padding:12px 28px;font-size:17px;font-weight:600}
 #vov .vnote{color:var(--mut);font-size:12.5px;max-width:420px}
+#att{background:none;border:none;font-size:19px;color:var(--mut);width:38px;height:40px;border-radius:50%}#att:hover{background:var(--hover)}
+#pend{display:flex;flex-wrap:wrap;gap:8px;padding:0 6px 6px}#pend:empty{display:none}
+#pend .pc{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 10px;font-size:13px;display:flex;align-items:center;gap:6px;max-width:100%}
+#pend .pc img{width:44px;height:44px;object-fit:cover;border-radius:8px}#pend .pc b{cursor:pointer;color:var(--mut);padding:0 4px}
+#pend .pn{font-size:12.5px;color:var(--mut);width:100%}
+.msg .att{display:block;max-width:min(260px,70vw);max-height:220px;border-radius:12px;margin-top:8px}
+.msg .chip{display:inline-block;background:var(--panel2);border-radius:10px;padding:3px 10px;margin:6px 6px 0 0;font-size:13px}
 .body p{margin:.45em 0}
 .body h2,.body h3,.body h4,.body h5{margin:.9em 0 .3em;line-height:1.35}
 .body ul,.body ol{padding-inline-start:1.4em;margin:.4em 0}
@@ -164,7 +171,8 @@ body.so #veil{display:block}
  </div>
  <div id="msgs"><div class="wrap" id="chat"><div id="welcome"><img class="big" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%236d5dfc%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2318c5b3%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2224%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20d%3D%22M24%2046c0%2022%2012%2031%2026%2031s26-9%2026-31%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M50%2012l4.2%2011.3L65.5%2027.5%2054.2%2031.7%2050%2043l-4.2-11.3L34.5%2027.5l11.3-4.2z%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E" alt=""><h1>أهلاً! أنا نبيه 👋</h1><div class="sub">اسألني أي حاجة، بالعربي أو الإنجليزي. مجاني بالكامل.</div><div class="sug"><button type="button">اشرحلي الذكاء الاصطناعي ببساطة</button><button type="button">اكتبلي رسالة طلب وظيفة</button><button type="button">ساعدني أكتب كود بايثون</button><button type="button">لخصلي فكرة مشروع تجاري صغير</button></div></div></div></div>
  <div id="bar"><div class="wrap">
-  <div id="box"><button id="mic" title="إملاء صوتي / Voice">🎤</button><textarea id="in" rows="1" dir="auto" placeholder="اسأل أي حاجة... / Ask anything..."></textarea><button id="send" title="Send">➤</button></div>
+  <div id="pend"></div>
+  <div id="box"><button id="att" title="إرفاق صورة أو ملف / Attach" type="button">📎</button><input type="file" id="attf" multiple accept="image/*,application/pdf,text/*,.txt,.md,.csv,.json,.py,.js,.html,.css,video/*" hidden><button id="mic" title="إملاء صوتي / Voice">🎤</button><textarea id="in" rows="1" dir="auto" placeholder="اسأل أي حاجة... / Ask anything..."></textarea><button id="send" title="Send">➤</button></div>
   <div id="note">مجاني تماماً · محادثاتك محفوظة على جهازك بس · نبيه ممكن يغلط فالأجوبة المهمة راجعها. <span dir="ltr" style="opacity:.8;unicode-bidi:isolate">100% free · on-device history · AI can make mistakes.</span></div>
  </div></div>
 </section>
@@ -276,7 +284,7 @@ function folderMenu(f,btn){
 function msgEl(m,i,last){
  const d=document.createElement("div");d.className="msg "+m.role;
  const think=m.think?'<div class="think" dir="auto">'+esc(m.think)+"</div>":"";
- const body=m.role=="user"?'<div dir="auto" style="white-space:pre-wrap">'+esc(m.content)+"</div>":think+(m.content?md(m.content):(m.err?'':'<span class="typing"><i></i><i></i><i></i></span>'))+(m.err?'<p class="err">'+esc(m.errmsg||T[lang].err)+"</p>":"");
+ const body=m.role=="user"?'<div dir="auto" style="white-space:pre-wrap">'+esc(m.content)+"</div>"+attHtml(m):think+(m.content?md(m.content):(m.err?'':'<span class="typing"><i></i><i></i><i></i></span>'))+(m.err?'<p class="err">'+esc(m.errmsg||T[lang].err)+"</p>":"");
  d.innerHTML='<div class="av">'+(m.role=="user"?"🧑":'<img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%236d5dfc%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2318c5b3%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2224%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20d%3D%22M24%2046c0%2022%2012%2031%2026%2031s26-9%2026-31%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M50%2012l4.2%2011.3L65.5%2027.5%2054.2%2031.7%2050%2043l-4.2-11.3L34.5%2027.5l11.3-4.2z%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E" width="32" height="32" style="border-radius:50%">')+'</div><div class="body">'+body+(m.role=="assistant"&&(m.content||m.err)&&!busy?'<div class="acts"><button data-a="c">'+T[lang].copy+"</button>"+(last?'<button data-a="r">↻ '+T[lang].regen+"</button>":"")+"</div>":"")+"</div>";
  d.querySelectorAll(".acts button").forEach(b=>b.onclick=()=>{if(b.dataset.a=="c"){navigator.clipboard.writeText(m.content);b.textContent=T[lang].copied}else regen()});
  renderMathIn(d);
@@ -312,8 +320,11 @@ async function loadModels(){
  if(list.some(m=>m.id==S.model))$("model").value=S.model;else{S.model=list[0].id;$("model").value=S.model}
 }
 async function send(text){
- text=(text||"").trim();if(!text||busy)return;
- const c=cur();const ci=S.chats.indexOf(c);if(ci>0){S.chats.splice(ci,1);S.chats.unshift(c)}gc("topic/"+topicOf(text),"Topic: "+topicOf(text));c.msgs.push({role:"user",content:text});
+ text=(text||"").trim();if(busy)return;if(!text&&!pend.length)return;if(!text)text=ar()?"شوف المرفقات":"See the attachments";
+ const atts=pend.slice();
+ if(atts.some(a=>a.k=="img"&&a.ocr==null)&&S.model!="byo:custom"){busy=true;$("send").disabled=true;pnote(ar()?"بقرأ النص من الصورة... (أول مرة بيحمّل أداة القراءة، ممكن ياخد وقت)":"Reading text from the photo... (first time downloads the reader, may take a while)");for(const a of atts)if(a.k=="img"&&a.ocr==null){try{a.ocr=await ocr(a.url)}catch(e){a.ocr=""}}busy=false;$("send").disabled=false;pnote("")}
+ pend=[];renderPend();
+ const c=cur();const ci=S.chats.indexOf(c);if(ci>0){S.chats.splice(ci,1);S.chats.unshift(c)}gc("topic/"+topicOf(text),"Topic: "+topicOf(text));{const um={role:"user",content:text};if(atts.length)um.atts=atts;c.msgs.push(um)}
  if(!c.title)c.title=text.slice(0,40);
  c.msgs.push({role:"assistant",content:""});save();run(c);
 }
@@ -321,7 +332,7 @@ async function regen(){const c=cur();if(busy||!c)return;if(c.msgs.at(-1).role=="
 async function run(c){
  busy=true;$("send").textContent=T[lang].stop;render();
  const a=c.msgs.at(-1);ctrl=new AbortController();
- const history=c.msgs.slice(0,-1).filter(m=>m.content).map(m=>({role:m.role,content:m.content})).slice(-16);
+ const history=c.msgs.slice(0,-1).filter(m=>m.content).map(m=>({role:m.role,content:ctx(m,S.model=="byo:custom")})).slice(-16);
  const body={model:S.model||"openai",stream:true,messages:[{role:"system",content:(PERSONA.eg)+(S.sys||DEFAULT_SYS)},...history]};
  let _raf=0;const upd=()=>{if(_raf)return;_raf=requestAnimationFrame(()=>{_raf=0;upd2()})};const upd2=()=>{if(!busy||S.cur!=c.id)return;const le=$("chat").lastElementChild;const b=le&&le.querySelector(".body");if(b){b.innerHTML=(a.think?'<div class="think" dir="auto">'+esc(a.think)+"</div>":"")+(a.content?md(a.content):(a.status?'<span style="color:var(--mut)">'+a.status+'</span> ':'')+'<span class="typing"><i></i><i></i><i></i></span>')}scroll()};
  const attempt=async()=>{
@@ -425,6 +436,36 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="
  document.addEventListener("keydown",e=>{if(e.key=="Escape"&&on)stop()});
  if(!SR||!TTS)$("vbtn").style.opacity=".5";
 })();
+
+/* ===== attachments: images (downscaled, on-device), PDF/text (read in browser). Stored on this device only. ===== */
+let pend=[];
+const attHtml=m=>(m.atts||[]).map(a=>a.k=="img"&&/^data:image\//.test(a.url||"")?'<img class="att" alt="" src="'+esc(a.url)+'">':'<span class="chip">📄 '+esc(String(a.name||"file").slice(0,40))+'</span>').join("");
+function loadScript(src){return new Promise((res,rej)=>{const e=document.createElement("script");e.src=src;e.onload=res;e.onerror=()=>rej(new Error("load"));document.head.appendChild(e)})}
+function downscale(f,max){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",.78))};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("img"))};im.src=u})}
+let ocrW=null;
+async function ocr(url){if(!window.Tesseract)await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");if(!ocrW)ocrW=await Tesseract.createWorker("ara+eng");const r=await ocrW.recognize(url);return(r.data.text||"").trim().slice(0,12000)}
+async function pdfText(f){const B="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/";if(!window.pdfjsLib){await loadScript(B+"pdf.min.js");pdfjsLib.GlobalWorkerOptions.workerSrc=B+"pdf.worker.min.js"}
+ const d=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let o="";for(let i=1;i<=Math.min(d.numPages,40)&&o.length<20000;i++){const pg=await d.getPage(i),tc=await pg.getTextContent();o+=tc.items.map(x=>x.str).join(" ")+"\n"}return o.trim().slice(0,20000)}
+function pnote(t){let n=document.getElementById("pnote");if(!t){if(n)n.remove();return}if(!n){n=document.createElement("div");n.id="pnote";n.className="pn";$("pend").appendChild(n)}n.textContent=t}
+function renderPend(){const P=$("pend");P.innerHTML="";pend.forEach((a,i)=>{const d=document.createElement("div");d.className="pc";d.innerHTML=(a.k=="img"?'<img alt="" src="'+esc(a.url)+'">':"📄")+"<span>"+esc(String(a.name).slice(0,28))+"</span>";const x=document.createElement("b");x.textContent="✕";x.onclick=()=>{pend.splice(i,1);renderPend()};d.appendChild(x);P.appendChild(d)})}
+async function addFiles(files){const A=ar();let note="";
+ for(const f of files){if(pend.length>=4){note=A?"أقصى حد 4 مرفقات في الرسالة.":"Maximum 4 attachments per message.";break}
+  const n=f.name||"file",t=f.type||"",ext=(n.split(".").pop()||"").toLowerCase();
+  try{
+   if(t.startsWith("video/")){note=A?"الفيديو مش مدعوم في النسخة المجانية. خد لقطة شاشة أو صورة من الفيديو وارفعها.":"Video is not supported on the free routes. Take a screenshot or photo of the frame and attach that.";continue}
+   if(f.size>15e6){note=A?"الملف أكبر من 15 ميجا.":"File is larger than 15 MB.";continue}
+   if(t.startsWith("image/")){pend.push({k:"img",name:n,url:await downscale(f,1280)});if(S.model!="byo:custom")note=A?"الموديل الحالي بيقرأ النص اللي في الصورة بس. عشان يشوف الصورة نفسها فعّل مفتاح Gemini المجاني من 🔑.":"The current model only reads text inside photos. To let it see the picture itself, add a free Gemini key with 🔑."}
+   else if(t=="application/pdf"||ext=="pdf"){const x=await pdfText(f);if(!x){note=A?"مقدرتش أقرا نص من الـ PDF (ممكن يكون صور ممسوحة).":"No text found in the PDF (maybe scanned images).";continue}pend.push({k:"txt",name:n,text:x})}
+   else if(t.startsWith("text/")||["txt","md","csv","json","py","js","html","css","log","xml"].includes(ext)){pend.push({k:"txt",name:n,text:(await f.text()).slice(0,20000)})}
+   else note=A?"نوع الملف ده مش مدعوم: "+n:"Unsupported file type: "+n;
+  }catch(e){note=A?"مقدرتش أقرا الملف: "+n:"Could not read the file: "+n}}
+ renderPend();if(note){pnote(note);setTimeout(()=>pnote(""),9000)}}
+$("att").onclick=()=>{if(ready)$("attf").click()};
+$("attf").onchange=e=>{const fs=[...e.target.files];e.target.value="";addFiles(fs)};
+$("in").addEventListener("paste",e=>{const fs=[...(e.clipboardData&&e.clipboardData.files||[])];if(fs.length){e.preventDefault();addFiles(fs)}});
+function ctx(m,byo){if(m.role!="user"||!m.atts||!m.atts.length)return m.content;let t=m.content;const im=[];
+ for(const a of m.atts){if(a.k=="txt")t+="\n\n[Attached file: "+a.name+"]\n"+a.text;else if(a.k=="img"){if(byo)im.push(a.url);else t+="\n\n[Attached photo: "+a.name+". "+(a.ocr?"Text read from it by on-device OCR (may contain errors):\n"+a.ocr:"No readable text was found and this free route cannot see pictures. Tell the user honestly and suggest adding a free Gemini key with the key button.")+"]"}}
+ return im.length?[{type:"text",text:t},...im.map(u=>({type:"image_url",image_url:{url:u}}))]:t}
 /* draft recovery */
 try{$("in").value=localStorage.yc_draft||""}catch(e){}$("in").addEventListener("input",()=>{try{localStorage.yc_draft=$("in").value}catch(e){}});
 /* ===== events ===== */
